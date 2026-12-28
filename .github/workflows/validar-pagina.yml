@@ -1,0 +1,27 @@
+name: Validar página
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validar:
+    name: Validar archivo HTML
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v5
+
+      - name: Comprobar la página
+        run: |
+          test -f index.html
+          grep -qi '<!DOCTYPE html>' index.html
+          grep -qi '<html lang="es">' index.html
+          grep -qi '</html>' index.html
+          echo "Las comprobaciones de la página fueron exitosas."
