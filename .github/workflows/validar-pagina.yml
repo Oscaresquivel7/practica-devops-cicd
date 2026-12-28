@@ -1,4 +1,4 @@
-name: Validar página
+name: Validar y publicar página
 
 on:
   push:
@@ -8,6 +8,9 @@ on:
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validar:
@@ -25,3 +28,34 @@ jobs:
           grep -qi '<html lang="es">' index.html
           grep -qi '</html>' index.html
           echo "Las comprobaciones de la página fueron exitosas."
+
+      - name: Preparar archivos del sitio
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir sitio
+          cp index.html sitio/
+
+      - name: Subir archivos para GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./sitio
+
+  publicar:
+    name: Publicar en GitHub Pages
+    needs: validar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+
+    steps:
+      - name: Desplegar página
+        id: despliegue
+        uses: actions/deploy-pages@v4
