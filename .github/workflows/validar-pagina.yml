@@ -29,6 +29,14 @@ jobs:
           grep -qi '</html>' index.html
           echo "Las comprobaciones de la página fueron exitosas."
 
+      - name: Preparar Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Revisar HTML con HTML-validate
+        run: npx --yes html-validate@10 index.html
+     
       - name: Preparar archivos del sitio
         if: github.event_name != 'pull_request'
         run: |
